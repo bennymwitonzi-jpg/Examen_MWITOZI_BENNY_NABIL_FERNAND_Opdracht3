@@ -1,0 +1,121 @@
+from tkinter import *
+from tkinter import messagebox, simpledialog
+
+#Venster/root/window
+root = Tk()
+root.title("Leerlingen Gegevens Vragenlijst")
+root.geometry("500x575")
+root.config(bg = "#FFF4E8")#hex code gevraagd aan ai
+
+
+#kleur bovenste rij
+root.rowconfigure(0, minsize=25)
+root.rowconfigure(1, minsize=25)
+root.columnconfigure(1,weight=1)
+top = Frame(root,bg = "#FF5A0F")#hex code gevraagd aan ai
+top.grid(rowspan=2, columnspan=2,sticky="nsew")
+
+
+
+#Labels voor de gevraagde gegevens
+label_voornaam = Label(root, text= "Voornaam:", font= ("Times new roman", 12),bg = "#FFF4E8")
+label_familienaam = Label(root, text= "Familienaam:", font= ("Times new roman", 12),bg = "#FFF4E8")
+label_studentennummer = Label(root, text= "Studentennummer:", font= ("Times new roman", 12),bg = "#FFF4E8")
+label_geslacht = Label(root, text= "Geslacht:", font= ("Times new roman", 12),bg = "#FFF4E8")
+label_klas = Label(root, text= "Klas:", font= ("Times new roman", 12),bg = "#FFF4E8")
+
+
+#Tonnen van de Labels
+label_voornaam.grid(row=2,column=0,pady=15,sticky="w")
+label_familienaam.grid(row=4,column=0,pady=15,sticky="w")
+label_studentennummer.grid(row=6,column=0,pady=15,sticky="w")
+label_geslacht.grid(row=8,column=0,pady=15,sticky="w")
+label_klas.grid(row=10,column=0,pady=15,sticky="w")
+
+#Entry velden voor de antwoorden
+entry_voornaam = Entry(root)
+entry_familienaam = Entry(root)
+entry_studentennummer = Entry(root)
+
+
+#Tonnen van de entries + font
+entry_voornaam.grid(row=3, column = 0, pady= 5,sticky= "w")
+entry_voornaam.config(font= ("Times new roman", 12))
+
+entry_familienaam.grid(row=5, column = 0, pady= 5,sticky= "w")
+entry_familienaam.config(font= ("Times new roman", 12))
+
+entry_studentennummer.grid(row=7, column = 0, pady= 5,sticky= "w")
+entry_studentennummer.config(font= ("Times new roman", 12))
+
+#radiobutton voor geslacht
+geslacht = StringVar(value= "")
+radiobutton_M = Radiobutton(root, text = "M",bg = "#FFF4E8", value="M", variable= geslacht)
+radiobutton_V = Radiobutton(root, text = "V",bg = "#FFF4E8", value="V",variable= geslacht)
+
+#radiobuttons tonnen
+radiobutton_M.grid(row = 9, column= 0,sticky= "w")
+radiobutton_V.grid(row = 9, column= 1,sticky= "w")
+
+
+#dropdown voor de klas
+clicked = StringVar()
+clicked.set("Kies je klas.")
+
+drop = OptionMenu(root,clicked,"5BI","6BI","6WEWI","6WEWE","6ECMT")
+drop.config(bg = "#FFF4E8")
+drop.grid(row= 11,column=0,sticky="w")
+
+#alle antwoorden ophalen
+def verzenden():
+    voornaam = entry_voornaam.get()
+    familienaam = entry_familienaam.get()
+    studentennummer = entry_studentennummer.get()
+    gekozen_geslacht = geslacht.get()
+    klas = clicked.get()
+
+    #controleren of er iets leeg is
+    if voornaam == "":
+        messagebox.showwarning("Leeg", "Er is iets niet ingevuld.")
+        return
+    if familienaam == "":
+        messagebox.showwarning("Leeg", "Er is iets niet ingevuld.")
+        return
+    if studentennummer == "":
+        messagebox.showwarning("Leeg", "Er is iets niet ingevuld.")
+        return
+    if gekozen_geslacht == "":
+        messagebox.showwarning("Leeg", "Er is iets niet ingevuld.")
+        return
+    if klas == "Kies je klas.":
+        messagebox.showwarning("Leeg", "Er is iets niet ingevuld.")
+        return
+
+    #vragen of de gebruiker zeker is
+    antwoord = messagebox.askyesno("Bevestigen", "Ben je zeker dat alles correct is?")
+    if antwoord == False:
+        return
+
+    #vraag naam
+    naam = simpledialog.askstring("Bestandsnaam", "Geef een naam voor het bestand:")#pop up maken om de file naam te vragen (van ai)
+    if naam == None or naam == "":
+        return
+
+    #een file maken
+    bestand = open(f"C:/Users/mbnf2/Documents/{naam}.txt", "w")#herleiden naar eigen c-drive door permission issues (van ai)
+    bestand.write(f"Voornaam: {voornaam}\n")
+    bestand.write(f"Familienaam: {familienaam}\n")
+    bestand.write(f"Studentennummer: {studentennummer}\n")
+    bestand.write(f"Geslacht: {gekozen_geslacht}\n")
+    bestand.write(f"Klas: {klas}\n")
+    bestand.close()
+
+    #aankondigen dat het opslaan gelukt is
+    messagebox.showinfo("Saved", "De gegevens zijn opgeslagen.")
+
+
+#verzendknop
+button_send = Button(root, text="Verzenden", font=("Times new roman", 12), bg="lightblue", command=verzenden)
+button_send.grid(row=12, column=1, sticky="e")
+
+root.mainloop()
